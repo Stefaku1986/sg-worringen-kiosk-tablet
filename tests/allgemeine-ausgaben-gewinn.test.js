@@ -76,8 +76,9 @@ test("allgemeine Ausgaben mindern den Gewinn nach Umsatzanteil", async () => {
   const nachher = await auswertungJeKasse();
   assert.strictEqual(nachher.Jugend.sonstige_ausgaben_anteil, 24.0);
   assert.strictEqual(nachher.Senioren.sonstige_ausgaben_anteil, 16.0);
-  assert.strictEqual(nachher.Jugend.gewinn, Math.round((jugendVorher - 24) * 100) / 100);
-  assert.strictEqual(nachher.Senioren.gewinn, Math.round((seniorenVorher - 16) * 100) / 100);
+  // Runde 63: Anteil nur informativ, Gewinn bleibt unveraendert.
+  assert.strictEqual(nachher.Jugend.gewinn, jugendVorher);
+  assert.strictEqual(nachher.Senioren.gewinn, seniorenVorher);
 });
 
 test("ungerader Cent geht exakt auf und stimmt mit Windows ueberein", async () => {
@@ -115,7 +116,7 @@ test("Monatsabrechnung: genau einmal abgezogen, Warengruppen bleiben Warengewinn
       ) / 100;
     assert.strictEqual(
       m.je_kasse[kasse].gewinn,
-      Math.round((warengewinn - m.je_kasse[kasse].sonstige_ausgaben_anteil) * 100) / 100,
+      Math.round(warengewinn * 100) / 100, // Runde 63: kein Abzug mehr
       `${kasse}: Gewinn geht nicht auf`
     );
   }

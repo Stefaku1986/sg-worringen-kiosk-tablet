@@ -1977,7 +1977,8 @@ function auswertungNachKategorie(positionen, preise) {
         pfand: rund2(d.pfand),
         wareneinsatz: rund2(d.wareneinsatz),
       };
-      w.gewinn = rund2(rund2(d.netto) - w.wareneinsatz);
+      // Runde 63: Gewinn = Netto-Erloes ohne Wareneinsatz (Bons laufen ueber die Handkasse).
+      w.gewinn = rund2(d.netto);
       jeKasseKategorie[v][k] = w;
     }
   }
@@ -2081,7 +2082,7 @@ export async function auswertungJeKasse() {
   const wareneinsatz = wareneinsatzAusPositionen(positionen, preise);
   for (const v of VERANSTALTUNGEN) {
     ergebnis[v].wareneinsatz = wareneinsatz[v];
-    ergebnis[v].gewinn = rund2(ergebnis[v].gewinn - wareneinsatz[v]);
+    // Runde 63: nur informativ, nicht mehr vom Gewinn abgezogen.
   }
 
   const verbucht = await pfandGewinnVerbuchtJeKasse();
@@ -2104,7 +2105,7 @@ export async function auswertungJeKasse() {
   for (const v of VERANSTALTUNGEN) {
     const anteil = anteile[v] || 0;
     ergebnis[v].sonstige_ausgaben_anteil = anteil;
-    ergebnis[v].gewinn = rund2(ergebnis[v].gewinn - anteil);
+    // Runde 63: nur informativ - Bons werden in der Handkasse abgerechnet.
   }
   return ergebnis;
 }
@@ -2532,7 +2533,7 @@ export async function monatsabrechnung(jahr, monat) {
   for (const v of VERANSTALTUNGEN) {
     const anteil = ausgabenAnteile[v] || 0;
     jeKasse[v].sonstige_ausgaben_anteil = anteil;
-    jeKasse[v].gewinn = rund2(jeKasse[v].gewinn - anteil);
+    // Runde 63: nur informativ - Bons werden in der Handkasse abgerechnet.
   }
 
   const gesamtErloes = rund2(VERANSTALTUNGEN.reduce((s, v) => s + jeKasse[v].erloes, 0));

@@ -3317,9 +3317,8 @@ async function renderAuswertung() {
       <div class="kennzahl-zeile"><span>MwSt. 7 %</span><span>${euro(k.mwst_7)}</span></div>
       <div class="kennzahl-zeile"><span>MwSt. 19 %</span><span>${euro(k.mwst_19)}</span></div>
       <div class="kennzahl-zeile"><span>Offenes Pfand</span><span>${euro(k.pfand)}</span></div>
-      <div class="kennzahl-zeile"><span>Allgemeine Ausgaben (Anteil nach Umsatz)</span><span>${euro(-(k.sonstige_ausgaben_anteil || 0))}</span></div>
-      <div class="kennzahl-zeile gesamt"><span>Gewinn</span><span>${euro(k.gewinn)}</span></div>
-      <div class="kennzahl-zeile" title="Einkaufswert der tatsächlich verkauften Ware (verkaufte Menge × tatsächlich gezahltem Einkaufspreis pro Stück). Ist bereits im Gewinn oben abgezogen. Noch nicht verkaufte Ware zählt hier nicht mit."><span>Wareneinsatz (verkaufte Ware)</span><span>${euro(k.wareneinsatz)}</span></div>
+            <div class="kennzahl-zeile gesamt"><span>Gewinn</span><span>${euro(k.gewinn)}</span></div>
+      <div class="kennzahl-zeile" title="Einkaufswert der tatsächlich verkauften Ware (verkaufte Menge × tatsächlich gezahltem Einkaufspreis pro Stück). Nur zur Information – der Gewinn ist der Netto-Erlös ohne Wareneinsatz, die Einkaufs-Bons werden in der Handkasse abgerechnet. Noch nicht verkaufte Ware zählt hier nicht mit."><span>Wareneinsatz (verkaufte Ware)</span><span>${euro(k.wareneinsatz)}</span></div>
     `;
     auKasseKennzahlen.appendChild(karte);
   }
@@ -3495,7 +3494,8 @@ function monatsabrechnungHtml(m) {
     // Runde 61: Die allgemeinen Ausgaben stecken im Gewinn der Kasse, aber
     // nicht in den Warengruppen-Zeilen. Ohne diese Zwischenzeile wuerde die
     // Summenzeile fuer den Leser nicht mehr aufgehen.
-    const anteil = m.je_kasse[v].sonstige_ausgaben_anteil || 0;
+    // Runde 63: allgemeine Ausgaben mindern den Gewinn nicht mehr - keine Abzugszeile.
+    const anteil = 0;
     if (anteil) {
       jeKasseZeilen +=
         `<tr><td>${v} · allgemeine Ausgaben (Anteil nach Umsatz)</td>` +
@@ -3525,7 +3525,7 @@ function monatsabrechnungHtml(m) {
   return `
     <h2>Je Kasse und Warengruppe</h2>
     <table><thead><tr><th>Kasse</th><th>Erlös</th><th>MwSt. 7%</th><th>MwSt. 19%</th><th>Wareneinsatz</th><th>Gewinn</th><th>Pfand</th></tr></thead><tbody>${jeKasseZeilen}</tbody></table>
-    <p class="hinweis">„Wareneinsatz“ ist der Einkaufswert der in diesem Monat tatsächlich verkauften Stücke und im Gewinn bereits abgezogen – nicht der gesamte Wareneinkauf des Monats. Pfand ist eine Kaution, kein Erlös, und fließt nicht in den Gewinn ein. Die allgemeinen Ausgaben werden nach dem Umsatzanteil seit Jahresbeginn auf beide Kassen verteilt – unabhängig davon, auf welcher Kasse sie erfasst wurden; Verschiebungen werden im Folgemonat ausgeglichen – und sind im Gewinn der Kasse bereits abgezogen. Schiedsrichter-Auszahlungen sind es nicht.</p>
+    <p class="hinweis">„Gewinn“ ist der Netto-Erlös (Erlös minus MwSt.) ohne Abzug des Wareneinsatzes – die Einkaufs-Bons werden in den Handkassen als Ausgaben abgerechnet. „Wareneinsatz“ (Einkaufswert der verkauften Stücke) steht nur zur Information daneben. Pfand ist eine Kaution, kein Erlös, und fließt nicht in den Gewinn ein. Die allgemeinen Ausgaben werden ebenfalls über die Belege in den Handkassen abgerechnet und mindern den Gewinn hier nicht. Schiedsrichter-Auszahlungen sind es nicht.</p>
 
     <h2>Wareneinkauf des Monats (Summe)</h2>
     ${m.wareneinkauf_teilweise_geschaetzt ? '<p class="hinweis">Für einzelne Wareneingänge wurde kein Preis erfasst – dort wurde der am Produkt hinterlegte Einkaufspreis geschätzt.</p>' : ""}
@@ -3538,8 +3538,8 @@ function monatsabrechnungHtml(m) {
 
     <h2>Zusammenfassung</h2>
     <div class="kennzahl-zeile"><span>Gesamterlös (brutto)</span><span>${euro(m.gesamt_erloes)}</span></div>
-    <div class="kennzahl-zeile"><span>Gesamtgewinn (nach Wareneinsatz und allgemeinen Ausgaben)</span><span>${euro(m.gesamt_gewinn)}</span></div>
-    <div class="kennzahl-zeile"><span>darin bereits abgezogen: allgemeine Ausgaben</span><span>${euro(m.gesamt_sonstige_ausgaben)}</span></div>
+    <div class="kennzahl-zeile"><span>Gesamtgewinn (Netto-Erlös ohne Wareneinsatz)</span><span>${euro(m.gesamt_gewinn)}</span></div>
+    <div class="kennzahl-zeile"><span>allgemeine Ausgaben (über Handkasse abgerechnet)</span><span>${euro(m.gesamt_sonstige_ausgaben)}</span></div>
     <div class="kennzahl-zeile"><span>Pfand insgesamt (kein Erlös)</span><span>${euro(m.gesamt_pfand)}</span></div>
     ${kategorieKennzahlen}
     <div class="kennzahl-zeile"><span>Schiedsrichter-Auszahlungen</span><span>${euro(m.gesamt_schiedsrichter)}</span></div>
