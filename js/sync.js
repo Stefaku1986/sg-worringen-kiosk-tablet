@@ -127,11 +127,28 @@ function zeileNachPull(tabelle, zeile) {
   return daten;
 }
 
+// PostgREST schneidet Antworten still beim Server-Limit ab - deshalb seitenweise.
+const PULL_SEITE = 1000;
+
+// Holt alle Zeilen einer Tabelle per Keyset-Pagination ueber "id". Ende erst
+// bei leerer Seite, denn das Server-Limit kann kleiner als PULL_SEITE sein.
+export async function alleZeilen(sb, tabelle) {
+  const zeilen = [];
+  let letzteId = null;
+  while (true) {
+    let q = sb.from(tabelle).select("*").order("id").limit(PULL_SEITE);
+    if (letzteId !== null) q = q.gt("id", letzteId);
+    const { data, error } = await q;
+    if (error) throw error;
+    if (!data?.length) return zeilen;
+    for (const zeile of data) zeilen.push(zeile);
+    letzteId = data[data.length - 1].id;
+  }
+}
+
 async function pullTabelle(tabelle) {
   const sb = await supabase();
-  const { data, error } = await sb.from(tabelle).select("*");
-  if (error) throw error;
-  const zeilen = (data ?? []).map((z) => zeileNachPull(tabelle, z));
+  const zeilen = (await alleZeilen(sb, tabelle)).map((z) => zeileNachPull(tabelle, z));
   if (NUR_LESEN_TABELLEN.includes(tabelle)) {
     if (zeilen.length === 0 && (await getAll(tabelle)).length > 0) {
       // Sicherheitsnetz: eine leere Antwort (z.B. durch einen kurzzeitigen
